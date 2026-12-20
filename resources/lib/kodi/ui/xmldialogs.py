@@ -106,20 +106,25 @@ class Skip(xbmcgui.WindowXMLDialog):
 _SKIP_DIALOG = None
 
 
-def show_skip_dialog(label, seek_time=None, on_click=None, tag=None):
+def show_skip_dialog(label, seek_time=None, on_click=None, tag=None,
+                     xml_file='plugin-video-netflix-Skip.xml', properties=None):
     """
     Show the skip button (non-blocking). Pressing it seeks to seek_time, or calls on_click.
     It stays open until the user uses it or close_skip_dialog() is called,
     e.g. when playback leaves the section.
+    :param xml_file: skin file of the dialog, it must have the button with id 6012
+    :param properties: window properties for the skin, e.g. {'thumb': url}
     """
-    run_threaded(True, _show_skip_dialog, label, seek_time, on_click, tag)
+    run_threaded(True, _show_skip_dialog, label, seek_time, on_click, tag, xml_file, properties)
 
 
-def _show_skip_dialog(label, seek_time, on_click, tag):
+def _show_skip_dialog(label, seek_time, on_click, tag, xml_file, properties):  # pylint: disable=too-many-arguments
     global _SKIP_DIALOG  # pylint: disable=global-statement
     close_skip_dialog()
-    dlg = Skip('plugin-video-netflix-Skip.xml', G.ADDON.getAddonInfo('path'), 'default', '1080i',
+    dlg = Skip(xml_file, G.ADDON.getAddonInfo('path'), 'default', '1080i',
                seek_time=seek_time, on_click=on_click, label=label, tag=tag)
+    for key, value in (properties or {}).items():
+        dlg.setProperty(key, str(value or ''))
     _SKIP_DIALOG = dlg
     try:
         dlg.doModal()

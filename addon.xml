@@ -85,6 +85,6 @@
         <website>https://www.netflix.com</website>
         <forum>https://github.com/Roccodt/plugin.video.netflix/issues</forum>
         <source>https://github.com/Roccodt/plugin.video.netflix</source>
-        <news>v2.1.1: fix skip recap/intro button staying on screen, new Next episode button at the end credits. v2.1.0: community fixes merged (lekma 2.0.6 / go-vegan API fixes 19, current Chrome user agent, no black screen after ads, artwork fix), own auth key tool, Kodi repository with auto update</news>
+        <news>v2.1.1: fix skip recap/intro button staying on screen, new Next episode panel at the end credits. v2.1.0: community fixes merged (lekma 2.0.6 / go-vegan API fixes 19, current Chrome user agent, no black screen after ads, artwork fix), own auth key tool, Kodi repository with auto update</news>
     </extension>
 </addon>

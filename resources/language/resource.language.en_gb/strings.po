@@ -1341,7 +1341,7 @@ msgid "Next episode"
 msgstr ""
 
 msgctxt "#30762"
-msgid "Show a \"Next episode\" button when the end credits start"
+msgid "Show the next episode when the end credits start"
 msgstr ""
 
 msgctxt "#30763"
@@ -1350,4 +1350,8 @@ msgstr ""
 
 msgctxt "#30764"
 msgid "Uses the end credits time Netflix provides for each episode. Not shown while the Up Next integration is enabled, Up Next then shows its own popup at the same moment."
+msgstr ""
+
+msgctxt "#30765"
+msgid "Play now"
 msgstr ""

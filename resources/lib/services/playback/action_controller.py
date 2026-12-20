@@ -83,7 +83,7 @@ class ActionController(xbmc.Monitor):
             AMStreamContinuity(),
             AMVideoEvents(self.nfsession, self.msl_handler, self.directory_builder),
             AMUpNextNotifier(self.nfsession),
-            AMNextEpisode()
+            AMNextEpisode(self.nfsession)
         ]
         self.init_count += 1
         self._notify_all(ActionManager.call_initialize, self._init_data)

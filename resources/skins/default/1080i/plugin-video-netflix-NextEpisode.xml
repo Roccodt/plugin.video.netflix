@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Next episode panel shown when the end credits start. Text and artwork come from window properties set by the add-on -->
+<window>
+	<defaultcontrol always="true">6012</defaultcontrol>
+	<zorder>0</zorder>
+	<animation effect="fade" start="0" end="100" time="250">WindowOpen</animation>
+	<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
+	<controls>
+		<control type="group">
+			<right>40</right>
+			<bottom>40</bottom>
+			<width>900</width>
+			<height>232</height>
+			<control type="image">
+				<description>Background</description>
+				<left>0</left>
+				<top>0</top>
+				<width>900</width>
+				<height>232</height>
+				<texture border="10" colordiffuse="E6141414">smallbutton.png</texture>
+			</control>
+			<control type="image">
+				<description>Thumbnail of the next episode</description>
+				<left>16</left>
+				<top>16</top>
+				<width>356</width>
+				<height>200</height>
+				<aspectratio>scale</aspectratio>
+				<texture background="true" fallback="nf_icon.png">$INFO[Window.Property(thumb)]</texture>
+			</control>
+			<control type="label">
+				<description>Heading</description>
+				<left>392</left>
+				<top>14</top>
+				<width>492</width>
+				<height>30</height>
+				<font>font12</font>
+				<textcolor>FFB3B3B3</textcolor>
+				<label>$ADDON[plugin.video.netflix 30761]</label>
+			</control>
+			<control type="label">
+				<description>Season, episode, title and duration</description>
+				<left>392</left>
+				<top>44</top>
+				<width>492</width>
+				<height>36</height>
+				<font>font13</font>
+				<textcolor>FFEDEDED</textcolor>
+				<scroll>true</scroll>
+				<label>$INFO[Window.Property(episode)]</label>
+			</control>
+			<control type="textbox">
+				<description>Plot</description>
+				<left>392</left>
+				<top>84</top>
+				<width>492</width>
+				<height>66</height>
+				<font>font12</font>
+				<textcolor>FFB3B3B3</textcolor>
+				<label>$INFO[Window.Property(plot)]</label>
+			</control>
+			<control type="button" id="6012">
+				<description>Play now</description>
+				<left>392</left>
+				<top>162</top>
+				<width>260</width>
+				<height>54</height>
+				<font>font13</font>
+				<label></label>
+				<textcolor>FFEDEDED</textcolor>
+				<focusedcolor>FFFFFFFF</focusedcolor>
+				<align>center</align>
+				<aligny>center</aligny>
+				<texturefocus border="10" colordiffuse="FFE50914">smallbutton.png</texturefocus>
+				<texturenofocus border="10" colordiffuse="FF404040">smallbutton.png</texturenofocus>
+				<visible allowhiddenfocus="true">true</visible>
+			</control>
+		</control>
+	</controls>
+</window>

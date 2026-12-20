@@ -1,6 +1,6 @@
 v2.1.1 (2026-12-20)
 - Fix "Skip recap"/"Skip intro" button staying on screen after the section ended, after seeking past it, or closing the next section's button early
-- New: built-in "Next episode" button when the end credits start (Netflix credits time), optional autoplay after X seconds. Used when the Up Next integration is off
+- New: built-in "Next episode" panel when the end credits start (Netflix credits time): thumbnail, S/E number, title, duration, plot and a Play now button, optional autoplay after X seconds. Used when Up Next is off or not installed
 
 v2.1.0 (2026-12-20) - Roccodt community fork
 - Based on lekma 2.0.6 (go-vegan netflix-api-fixes 19, jesubiag service/cache/db fixes) for the 2026 Netflix API changes

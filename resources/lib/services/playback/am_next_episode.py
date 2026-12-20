@@ -6,6 +6,8 @@
     SPDX-License-Identifier: MIT
     See LICENSES/MIT.md for more information.
 """
+from typing import TYPE_CHECKING
+
 import xbmc
 
 import resources.lib.common as common
@@ -16,8 +18,12 @@ from resources.lib.utils.logging import LOG
 from .action_manager import ActionManager
 from .am_upnext_notifier import get_next_episode_videoid, get_play_url
 
+if TYPE_CHECKING:  # This variable/imports are used only by the editor, so not at runtime
+    from resources.lib.services.nfsession.nfsession_ops import NFSessionOperations
+
 DIALOG_TAG = 'next_episode'
-LABEL_NEXT_EPISODE = 30761
+DIALOG_XML = 'plugin-video-netflix-NextEpisode.xml'
+LABEL_PLAY_NOW = 30765
 
 
 class AMNextEpisode(ActionManager):
@@ -30,8 +36,10 @@ class AMNextEpisode(ActionManager):
 
     SETTING_ID = 'next_episode_button'
 
-    def __init__(self):
+    def __init__(self, nfsession: 'NFSessionOperations'):
         super().__init__()
+        self.nfsession = nfsession
+        self.properties = {}
         self.credits_start = None
         self.play_url = None
         self.autoplay_delay = 0
@@ -60,6 +68,7 @@ class AMNextEpisode(ActionManager):
             LOG.warn('Next episode button skipped, the STRM of the next episode is not exported')
             self.enabled = False
             return
+        self.properties = self._get_properties(videoid_next_ep)
         self.credits_start = int(credits_start)
         self.autoplay_delay = G.ADDON.getSettingInt('next_episode_autoplay')
 
@@ -80,7 +89,7 @@ class AMNextEpisode(ActionManager):
             self.dismissed = True
         if self.dismissed:
             return
-        label = common.get_local_string(LABEL_NEXT_EPISODE)
+        label = common.get_local_string(LABEL_PLAY_NOW)
         if self.autoplay_delay > 0:
             remaining = self.credits_start + self.autoplay_delay - elapsed
             if remaining <= 0:
@@ -93,9 +102,31 @@ class AMNextEpisode(ActionManager):
         if not self.started:
             self.started = True
             self.shown_at = elapsed
-            ui.show_skip_dialog(label, on_click=self._play_next, tag=DIALOG_TAG)
+            ui.show_skip_dialog(label, on_click=self._play_next, tag=DIALOG_TAG,
+                                xml_file=DIALOG_XML, properties=self.properties)
         else:
             ui.set_skip_dialog_label(DIALOG_TAG, label)
+
+    def _get_properties(self, videoid_next_ep):
+        """Thumbnail and texts of the next episode for the panel"""
+        try:
+            infos, art = self.nfsession.get_videoid_info(videoid_next_ep)
+        except Exception as exc:  # pylint: disable=broad-except
+            # The panel still works without the details
+            LOG.warn('Next episode details not available: {}', exc)
+            return {}
+        parts = []
+        if infos.get('Season') and infos.get('Episode'):
+            parts.append(f"S{infos['Season']} E{infos['Episode']}")
+        if infos.get('Title'):
+            parts.append(infos['Title'])
+        if infos.get('Duration'):
+            parts.append(f"{int(infos['Duration']) // 60} min")
+        return {
+            'thumb': art.get('thumb') or art.get('landscape') or art.get('fanart') or '',
+            'episode': '  \u00b7  '.join(parts),
+            'plot': infos.get('Plot') or infos.get('PlotOutline') or '',
+        }
 
     def _close(self):
         if self.started:
