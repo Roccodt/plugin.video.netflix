@@ -189,30 +189,11 @@ def _verify_authentication_key_data(data):
 def _prepare_authentication_key_data(data):
     """Check type of app used and prepare data for the service"""
     from resources.lib.utils.cookies import convert_chrome_cookie
+    # Key files made by the original CastagnaIT tools (Windows/Linux/MacOS) and by tools/nf_auth_key.py of this
+    # fork share the same format: Chrome DevTools cookies. Accept any of them.
     if (data['app_name'] == 'NFAuthenticationKey' and
-            data['app_system'] == 'Windows' and
-            # data['app_version'] == '1.0.0.0' and
-            data['app_author'] == 'CastagnaIT'):
-        result_data = {'cookies': []}
-        for cookie in data['data']['cookies']:
-            if 'netflix' not in cookie['domain']:
-                continue
-            result_data['cookies'].append(convert_chrome_cookie(cookie))
-        return result_data
-    if (data['app_name'] == 'NFAuthenticationKey' and
-            data['app_system'] == 'Linux' and
-            # data['app_version'] == '1.0.0' and
-            data['app_author'] == 'CastagnaIT'):
-        result_data = {'cookies': []}
-        for cookie in data['data']['cookies']:
-            if 'netflix' not in cookie['domain']:
-                continue
-            result_data['cookies'].append(convert_chrome_cookie(cookie))
-        return result_data
-    if (data['app_name'] == 'NFAuthenticationKey' and
-            data['app_system'] == 'MacOS' and
-            # data['app_version'] == '1.0.0' and
-            data['app_author'] == 'CastagnaIT'):
+            data['app_system'] in ('Windows', 'Linux', 'MacOS') and
+            data['app_author'] in ('CastagnaIT', 'Roccodt')):
         result_data = {'cookies': []}
         for cookie in data['data']['cookies']:
             if 'netflix' not in cookie['domain']:

@@ -1,3 +1,13 @@
+v2.1.0 (2026-12-20) - Roccodt community fork
+- Based on lekma 2.0.6 (go-vegan netflix-api-fixes 19, jesubiag service/cache/db fixes) for the 2026 Netflix API changes
+- Login with Authentication key works again (removed profilehub password check)
+- No audio-only/black video: H.264 PRK-QC profiles not requested
+- User agent updated to Chrome 158 (Chrome 108 license rejected with DEVICE_EOL_FINAL) (SchapplM)
+- Fix black screen after pre-roll ads (blauesgruen)
+- Fix missing artwork after website changes (lockpicker)
+- Accept Authentication key files from the new tools/nf_auth_key.py (Windows/macOS/Linux)
+- New Kodi repository (repository.roccodt) with automatic updates
+
 v2.0.0 (2026-08-28)
 - https://github.com/CastagnaIT/plugin.video.netflix/issues/1792
 

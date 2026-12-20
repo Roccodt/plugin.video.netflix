@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.video.netflix" name="Netflix" version="2.0.6" provider-name="community">
+<addon id="plugin.video.netflix" name="Netflix" version="2.1.0" provider-name="Roccodt (community fork of CastagnaIT)">
     <requires>
         <import addon="xbmc.python" version="3.0.0"/>
         <import addon="script.module.addon.signals" version="0.0.6+matrix.1"/>
@@ -83,7 +83,8 @@
         <platform>all</platform>
         <license>MIT</license>
         <website>https://www.netflix.com</website>
-        <forum>https://forum.kodi.tv/showthread.php?tid=329767</forum>
-        <source>https://github.com/CastagnaIT/plugin.video.netflix</source>
+        <forum>https://github.com/Roccodt/plugin.video.netflix/issues</forum>
+        <source>https://github.com/Roccodt/plugin.video.netflix</source>
+        <news>v2.1.0: community fixes merged (lekma 2.0.6 / go-vegan API fixes 19, current Chrome user agent, no black screen after ads, artwork fix), own auth key tool, Kodi repository with auto update</news>
     </extension>
 </addon>

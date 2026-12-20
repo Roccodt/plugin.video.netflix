@@ -1,146 +1,152 @@
-# Netflix Plugin for Kodi (plugin.video.netflix)
+# Netflix add-on for Kodi: maintained community fork
 
-[![Kodi version](https://img.shields.io/badge/kodi%20versions-19--20--21--22-blue)](https://kodi.tv/)
-[![GitHub release](https://img.shields.io/github/release/castagnait/plugin.video.netflix.svg)](https://github.com/castagnait/plugin.video.netflix/releases)
-[![CI](https://github.com/castagnait/plugin.video.netflix/workflows/CI/badge.svg)](https://github.com/castagnait/plugin.video.netflix/actions?query=workflow:CI)
-[![Code Climate - Maintainability](https://api.codeclimate.com/v1/badges/9fbe3ac732f86c05ff00/maintainability)](https://codeclimate.com/github/CastagnaIT/plugin.video.netflix/maintainability)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Contributors](https://img.shields.io/github/contributors/castagnait/plugin.video.netflix.svg)](https://github.com/castagnait/plugin.video.netflix/graphs/contributors)
+[![CI](https://github.com/Roccodt/plugin.video.netflix/actions/workflows/ci.yml/badge.svg)](https://github.com/Roccodt/plugin.video.netflix/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Roccodt/plugin.video.netflix)](https://github.com/Roccodt/plugin.video.netflix/releases)
+[![Kodi](https://img.shields.io/badge/kodi-19%20|%2020%20|%2021-blue)](https://kodi.tv/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE.md)
 
-## Disclaimer
+The original add-on by [CastagnaIT](https://github.com/CastagnaIT/plugin.video.netflix) is no longer
+developed (last release 1.23.5, August 2025), and Netflix has changed its website several times since then.
+This fork collects the fixes the community has made since, tests them, and ships them through a
+**Kodi repository with automatic updates**, so a fix reaches your Kodi without you doing anything.
 
-This plugin is not officially commissioned/supported by Netflix.
-The trademark "Netflix" is registered by "Netflix, Inc."
+It uses the same add-on id (`plugin.video.netflix`), so it replaces the original add-on and keeps your
+settings and library.
 
-## Main features
+> Not affiliated with Netflix. "Netflix" is a trademark of Netflix, Inc. You need your own Netflix
+> account. The use of this add-on may not be legal in your country; check your local laws.
 
-> [!WARNING]
-> **DUE TO CHANGES TO THE WEBSITE THAT PREVENT THE PROPER PLAYBACK OF VIDEOS, THE DEVELOPMENT OF THE ADD-ON HAS BEEN SUSPENDED.
-> THE VIDEO PLAYBACK, WHEN IT WORKS, IS LIMITED TO _SD QUALITY AND ONLY ON SOME LINUX/ANDROID DEVICES_.
-> WHO WANTS TO HELP FIND A SOLUTION TO THE PLAYBACK PROBLEM CAN FIND SOME INFO ON THE ISSUE [#1627](https://github.com/CastagnaIT/plugin.video.netflix/issues/1627).**
+## What is fixed compared to the original 1.23.5
 
-- Access to all profiles and relative My list management
-- Show the most used lists such as New releases, Recently added, Netflix originals, ...
-- Show trailers lists (by context menu)
-- Synchronize the watched status with Netflix service - [How works and limitations](https://github.com/CastagnaIT/plugin.video.netflix/wiki/Sync-of-watched-status-with-Netflix)
-- Export and synchronize Kodi library with Netflix
-- Share/Sync a Kodi library with multiple devices that using Kodi (requires a MySQL server)
-- Capability of 1080P and 4K resolutions (see high resolutions table)
-- Dolby Digital Plus and Dolby Digital Atmos (requires a premium account)
-- HDR / HDR10 / Dolby Vision only on capable Android devices (requires a premium account)
-- Support integration with Up Next add-on (proposes to play the next episode automatically)
+- Browsing, profiles, lists and search after the 2026 Netflix API changes
+  (go-vegan's netflix-api-fixes 19 and jesubiag's fixes, via [lekma](https://github.com/lekma/plugin.video.netflix))
+- Login with an Authentication key (the password check Netflix removed no longer blocks the login)
+- Black picture / sound only ("Decrypt Sample returns failure"): the H.264 formats that cannot be decrypted are no longer requested
+- Licence refused (`DEVICE_EOL_FINAL`): current Chrome user agent ([SchapplM](https://github.com/SchapplM/plugin.video.netflix))
+- Black picture after the adverts on the ADS plan ([blauesgruen](https://github.com/blauesgruen/plugin.video.netflix))
+- Missing posters and fan art ([lockpicker](https://github.com/lockpicker/plugin.video.netflix))
+- A new, open-source tool to create the Authentication key on Windows, macOS and Linux ([tools/nf_auth_key.py](tools/nf_auth_key.py))
 
-## Installation & Updates
+See [changelog.txt](changelog.txt) for every release.
 
-**[How to install with automatic updates](https://github.com/CastagnaIT/plugin.video.netflix/wiki/How-install-the-addon)**
+## Install
 
-#### Quick download links
+### 1. Prerequisites
 
-Install add-on via repository - provide automatic installation of updates:<br/>
-[CastagnaIT Repository for Kodi - repository.castagnait-2.0.1.zip](https://github.com/castagnait/repository.castagnait/raw/kodi/repository.castagnait-2.0.1.zip)<br/>
-_**KODI v18 is not supported.**_
+- Kodi 19 or newer (Kodi 21 "Omega" recommended)
+- **InputStream Adaptive** and **InputStream Helper**: Kodi installs these itself the first time you play something.
+  On Linux distributions (Ubuntu, Debian, Raspberry Pi OS) install them with the package manager instead:
+  ```
+  sudo apt install kodi-inputstream-adaptive python3-pycryptodome
+  ```
+- The **Widevine** library: InputStream Helper offers to install it the first time you play a video; answer Yes.
 
-Install add-on manually - updates should always be installed manually:<br/>
-https://castagnait.github.io/repository.castagnait/ (url to add in the Kodi file manager)<br/>
-Note: The release files in to "kodi19" folder are compatible with Kodi v19, v20, v21, v22.
+### 2. Add the repository (once)
 
-## Login with Authentication key
+**Option A, from Kodi (easiest, no computer needed)**
+1. Kodi → Settings → **File manager** → **Add source**
+2. Enter `https://roccodt.github.io/plugin.video.netflix/` and name it `roccodt`
+3. Settings → **Add-ons** → **Install from zip file** → `roccodt` → `repository.roccodt-1.0.0.zip`
+   (if Kodi asks, allow installing from unknown sources first: Settings → System → Add-ons → Unknown sources)
 
-An alternative login method to avoid "incorrect password" error
-* [How to login with Authentication key - wiki](https://github.com/CastagnaIT/plugin.video.netflix/wiki/Login-with-Authentication-key)
+**Option B, with a downloaded file**
+1. Download the repository zip from the [latest release](https://github.com/Roccodt/plugin.video.netflix/releases/latest)
+   (`repository.roccodt-x.x.x.zip`) and copy it to the Kodi device (USB stick, network share…)
+2. Settings → **Add-ons** → **Install from zip file** → choose the file
 
-## Reference table of high resolutions
+### 3. Install Netflix
 
-This table explains in brief the availability of high resolutions between devices and operating systems. This may change over time based on changes made by Netflix itself.
+Settings → **Add-ons** → **Install from repository** → **Roccodt Repository** → **Video add-ons** → **Netflix** → Install.
 
-Unlike official apps (on Smart TV or certified TV Boxes) in some cases using this add-on there are some limitations.
-Here Netflix could provide the same TV shows/movies with lower resolutions, this mostly depends on the type of system/device in use.
-Devices with more limited resolutions are all those that use Linux operating system (certified Android excluded). Even between different Linux machines there may be differences.
+If you already had the original Netflix add-on, Kodi updates it to this version (higher version number).
+Kodi now checks the repository regularly and installs new fixes automatically
+(Settings → System → Add-ons → Updates: "Install updates automatically").
 
-| System                              | 1080P     | 4K      | Video Decoding             |
-| ----------------------------------- | --------- | ------- | -------------------------- |
-| Windows                             | ❌\*1     | ❌\*2  | Software                   |
-| Linux (Android) \*5                 | ✔️\*1, \*3| ✔️\*4  | Software \\ Hardware \*4   |
-| Linux (Distributions)               | ✔️\*1     | ❌\*2  | Software                   |
-| Linux (OSMC-CoreElec-LibreELEC-...) | ✔️\*1     | ❌\*2  | Software                   |
-| MacOS                               | ❌\*1     | ❌\*2  | Software                   |
-| iOS / tvOS                          | ❌        | ❌     | Not supported              |
+## Log in with an Authentication key
 
-<sub><br/>
-*1 <b>With Software decoding 1080P is not guaranteed.</b><br/>
-*2 Currently not available due to widevine limitations.<br/>
-*3 To to have a chance to have all the videos at 1080P you must meet \*4 requirements.<br/>
-*4 Hardware decoding and 4k are supported only to devices with Netflix certification, Widevine Security Level L1 and HDCP 2.2 hardware.<br/>
-*5 Some android devices do not work properly, this is due to restrictions implemented by netflix with devices with false certifications (often with some Chinese boxes) in rare cases even happened to not being able to play the videos.
-</sub>
+Netflix blocks logging in with e-mail and password from Kodi, so you log in once in a normal web
+browser on a computer, and a small tool turns that login into a file (the *Authentication key*) that
+Kodi can use. The key file is protected with a 4-digit PIN and is valid for 5 days; once Kodi is
+logged in, the key is not needed any more.
 
-In order to have a better chance to have high resolutions, we suggest to use the following operating systems:<br/>
-Windows (x86/x64), MacOS, Certified Android (better with Netflix certification)
+### Make the key (on a Windows, Mac or Linux computer, not on the Kodi box)
 
-[List of known and tested android devices for 1080P and 4K playback](https://github.com/CastagnaIT/plugin.video.netflix/wiki/List-of-1080P-4k-Android-tested-devices)
+You need **Google Chrome, Chromium, Brave or Microsoft Edge** and **Python 3.8+**.
 
-#### For video playback problems or 4K problems, BEFORE open an Issue:
+1. Download [`nf_auth_key.py`](https://raw.githubusercontent.com/Roccodt/plugin.video.netflix/main/tools/nf_auth_key.py)
+   (right-click → Save link as)
+2. Open a terminal / command prompt in the folder where you saved it and run **one** of:
+   ```
+   uv run nf_auth_key.py
+   ```
+   (if you have [uv](https://docs.astral.sh/uv/), it installs what is needed by itself), or
+   ```
+   pip install websocket-client pycryptodomex
+   python nf_auth_key.py
+   ```
+3. A browser window opens on the Netflix login page. Log in and pick your profile.
+4. When Netflix shows your titles, the tool closes the browser and prints the **PIN**. The file
+   `NFAuthentication.key` is saved next to the script.
 
-- [Try read the FAQ on Wiki page for the common playback problems](https://github.com/CastagnaIT/plugin.video.netflix/wiki/FAQ-%28Audio%2C-Video%2C-Subtitle%2C-Other%29)
-- [Try ask for help to the official Kodi forum](https://forum.kodi.tv/showthread.php?tid=329767)
+The tool uses a new, temporary browser profile: your normal browser, its passwords and cookies are not
+touched, and the temporary profile is deleted at the end. Read the script, it is short.
 
-## YOU NEED OTHER HELP? Read the Wiki page!
+Key files from the original CastagnaIT tools also still work with this add-on.
 
-What you can find?
+### Use the key in Kodi
 
-FAQs:
+1. Copy `NFAuthentication.key` to the Kodi device (USB stick, network share, or the Kodi `userdata` folder)
+2. Open the Netflix add-on → choose **Authentication key** → select the file → enter the **PIN**
+3. Enter your Netflix password when asked (Netflix can no longer check it at this step, so type it
+   carefully; it is only stored, encrypted, for the add-on's own use)
+4. Delete the key file: anyone with the file and the PIN can use your Netflix login for 5 days
 
-- [FAQ with how to for common problems with Audio, Video, Subtitles and other](https://github.com/CastagnaIT/plugin.video.netflix/wiki/FAQ-%28Audio%2C-Video%2C-Subtitle%2C-Other%29)
-- [FAQ with how to for common errors](https://github.com/CastagnaIT/plugin.video.netflix/wiki/FAQ-%28Errors%29)
+## Video quality and devices
 
-Some guides like:
-- [How to export to Kodi library and use auto-sync](https://github.com/CastagnaIT/plugin.video.netflix/wiki/How-to-export-and-sync-tv-shows-and-movies-in-Kodi-library)
-- [How to share the exported content in the library with multiple devices](https://github.com/CastagnaIT/plugin.video.netflix/wiki/Share-STRM-library-with-multiple-devices)
-- [How works and limitations of the synchronisation of watched status with Netflix](https://github.com/CastagnaIT/plugin.video.netflix/wiki/Sync-of-watched-status-with-Netflix)
+Netflix gives the best quality only to certified devices. With this add-on:
 
-And much more...
+| System | Typical quality | Notes |
+| --- | --- | --- |
+| Raspberry Pi, LibreELEC, CoreELEC, OSMC, Linux | up to 1080p, often 540p–720p | software Widevine (L3) |
+| Android TV boxes | up to 1080p / 4K on Netflix-certified L1 devices | uncertified boxes may not play |
+| Windows, macOS | usually not playable | Netflix refuses the licence on these systems |
+| iOS / tvOS | not supported | |
 
-[***Click here to open the Wiki page or click on Wiki button***](https://github.com/CastagnaIT/plugin.video.netflix/wiki)
+## Known problems
 
-## Notice for the use of auto-update and auto-sync with Netflix "My List" feature
+- **Profiles locked with a PIN**: Netflix removed the address that checks the profile PIN. Opening a
+  PIN-locked profile shows an error instead of quietly skipping your parental lock. Remove the lock in
+  your Netflix account, or use another profile.
+- **Raspberry Pi / ARM, Widevine or InputStream Helper 0.8.6 problems**: if Kodi cannot install or
+  load Widevine after an update, install InputStream Helper **0.8.5** and switch off its automatic
+  updates (details in [upstream issue #1804](https://github.com/CastagnaIT/plugin.video.netflix/issues/1804)).
+- Live and interactive titles are not supported. The mobile plan is not supported.
 
-AN INTENSIVE USE OF THIS FEATURES due to many exported tv shows MAY CAUSE A TEMPORARY BAN OF THE ACCOUNT that varies starting from 24/48 hours. Use at your own risk.
+## Something does not work
 
-If it happens often, there is the possibility to exclude the auto update from the tv shows, by open context menu on a tv show and selecting `Exclude from auto update`.
+1. In the add-on settings → **Expert** → turn on **Enable debug logging**
+2. In Kodi → Settings → System → Logging → turn on **Enable debug logging**
+3. Do what fails, then upload the log with the [Kodi log uploader](https://paste.kodi.tv) or attach `kodi.log`
+4. Open an [issue](https://github.com/Roccodt/plugin.video.netflix/issues) with your device, Kodi
+   version, add-on version and the log link
 
-## Something doesn't work
+The log does not contain your password, but it can contain your e-mail address: check before posting.
 
-***Before open a new Issue and engage the developers, please try to find your answer on other channels like:
-old closed Issues (on Issue tab), the Wiki pages or ask in the Kodi forum.***
+## For contributors and maintainers
 
-If you have encountered an error or misbehaviour:
-1. Open add-on `Expert` settings and turn on `Enable debug logging` setting, then press OK button
-2. Enable Kodi debug, go to Kodi `Settings` > `System Settings` > `Logging` and enable `Enable debug logging`
-3. Perform the actions that cause the error, so they are written in the log file
-4. Open a new GitHub Issue (of type *Bug report*) and fill in the page with detailed information
-5. Attach/link in your Issue thread the log file is mandatory (follow rules below)
+- Branch `main` = what is released. Fixes come in as pull requests; CI compiles, lints, runs the
+  tests, builds the zips and runs the official Kodi add-on checker.
+- Build locally (Python standard library only): `python tools/build_repo.py` → `dist/`
+- Release: raise the `version` in `addon.xml`, add a section to `changelog.txt`, commit, then
+  `git tag v<version> && git push origin v<version>`. The Release workflow builds everything, publishes
+  the repository on GitHub Pages and creates the GitHub release; every Kodi with the repository
+  installed updates itself.
+- Upstream and other forks are kept as git remotes to pick up their fixes (`git cherry-pick -x`).
 
-Rules for the log:
-- You can attach the log file or use a service like [Kodi paste](http://paste.kodi.tv) to make a link
-- Do not paste the content of the log directly into a Issue or message
-- Do not cut, edit or remove parts of the log (there are no sensitive data)
+## Credits and licence
 
-When the problem will be solved, remember to disable the debug logging, to avoid unnecessary slowing down in your device.
+Original add-on: [CastagnaIT](https://github.com/CastagnaIT/plugin.video.netflix) and contributors.
+2026 API fixes: go-vegan, jesubiag, [lekma](https://github.com/lekma/plugin.video.netflix). Other fixes:
+SchapplM, blauesgruen, lockpicker, jankofron and everyone reporting in the upstream issues.
 
-**Why my Issue is labeled with ![Ignored rules](https://img.shields.io/badge/-Ignored%20rules-red) ?**
-
-This happens when the guidelines for compiling the Issue thread have not been followed. Therefore if the information will not be filled and or changed in the right way, the Issue post will be closed in the next days.
-
-
-## Code of Conduct
-
-[Contributor Code of Conduct](Code_of_Conduct.md)
-By participating in this project you agree to abide by its terms.
-
-## License
-
-Licensed under The MIT License.
-
-## Support the project
-
-[Info for contribute and donations](https://github.com/CastagnaIT/plugin.video.netflix/wiki/Contribute-and-donations)
+Licensed under the [MIT License](LICENSE.md).
