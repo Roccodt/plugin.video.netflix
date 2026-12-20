@@ -152,8 +152,8 @@ class DirectoryBuilder(DirectoryPathRequests):
             else:
                 if not is_dynamic_id:
                     list_id = self.get_loco_list_id_by_context(menu_data['loco_contexts'][0])
-                # pylint: disable=unexpected-keyword-arg
-                video_list = self.req_video_list(
+                # no_use_cache is consumed by the cache_output decorator of req_video_list
+                video_list = self.req_video_list(  # pylint: disable=unexpected-keyword-arg
                     list_id, menu_data=menu_data, no_use_cache=menu_data.get('no_use_cache'))
             if menu_id == 'continueWatching':
                 self._enrich_video_list_art(
