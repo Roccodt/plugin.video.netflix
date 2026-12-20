@@ -30,6 +30,7 @@ class AMSectionSkipper(ActionManager):
         self.auto_skip = False
         self.pause_on_skip = False
         self.pts_offset = 0
+        self.open_section = None  # (start, end) of the section whose skip button is shown
 
     def __str__(self):
         return f'enabled={self.enabled}, markers={self.markers}, auto_skip={self.auto_skip}, pause_on_skip={self.pause_on_skip}'
@@ -41,10 +42,15 @@ class AMSectionSkipper(ActionManager):
 
     def on_tick(self, player_state):
         if player_state['nf_is_ads_stream']:
+            self._close_skip_button()
             return
         self.pts_offset = player_state['nf_pts_offset']
+        elapsed = player_state['current_pts']
+        if self.open_section and not self.open_section[0] <= elapsed <= self.open_section[1]:
+            # The section is over (or the user seeked out of it): remove the button
+            self._close_skip_button()
         for section in SKIPPABLE_SECTIONS:
-            self._check_section(section, player_state['current_pts'])
+            self._check_section(section, elapsed)
 
     def _check_section(self, section, elapsed):
         if self.markers.get(section) and self.markers[section]['start'] <= elapsed <= self.markers[section]['end']:
@@ -74,12 +80,17 @@ class AMSectionSkipper(ActionManager):
 
     def _ask_to_skip(self, section):
         LOG.debug('Asking to skip {}', section)
-        dialog_duration = (self.markers[section]['end'] -
-                           self.markers[section]['start'])
-        ui.show_skip_dialog(dialog_duration,
-                            seek_time=self.markers[section]['end'] + self.pts_offset,
+        self.open_section = (self.markers[section]['start'], self.markers[section]['end'])
+        ui.show_skip_dialog(seek_time=self.markers[section]['end'] + self.pts_offset,
                             label=common.get_local_string(SKIPPABLE_SECTIONS[section]))
 
+    def _close_skip_button(self):
+        if self.open_section:
+            self.open_section = None
+            ui.close_skip_dialog()
+
     def on_playback_stopped(self, player_state):
+        self.open_section = None
+        ui.close_skip_dialog()
         # Close any dialog remaining open
         xbmc.executebuiltin('Dialog.Close(all,true)')

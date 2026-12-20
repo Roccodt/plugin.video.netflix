@@ -65,6 +65,7 @@ class Skip(xbmcgui.WindowXMLDialog):
     def __init__(self, *args, **kwargs):
         self.seek_time = kwargs['seek_time']
         self.label = kwargs['label']
+        self.close_requested = False
         self.action_exit_keys_id = [ACTION_PREVIOUS_MENU,
                                     ACTION_PLAYER_STOP,
                                     ACTION_NAV_BACK,
@@ -72,6 +73,10 @@ class Skip(xbmcgui.WindowXMLDialog):
         super().__init__(*args)
 
     def onInit(self):
+        if self.close_requested:
+            # The section ended before the window was shown
+            self.close()
+            return
         self.getControl(6012).setLabel(self.label)  # pylint: disable=no-member
 
     def onClick(self, controlId):
@@ -84,14 +89,37 @@ class Skip(xbmcgui.WindowXMLDialog):
             self.close()
 
 
-def show_skip_dialog(dialog_duration, seek_time, label):
-    """Show a dialog for ESN and Widevine settings"""
-    show_modal_dialog(True,
-                      Skip,
-                      "plugin-video-netflix-Skip.xml",
-                      seconds=dialog_duration,
-                      seek_time=seek_time,
-                      label=label)
+_SKIP_DIALOG = None
+
+
+def show_skip_dialog(seek_time, label):
+    """
+    Show the skip button (non-blocking). It stays open until the user uses it
+    or close_skip_dialog() is called, e.g. when playback leaves the section.
+    """
+    run_threaded(True, _show_skip_dialog, seek_time, label)
+
+
+def _show_skip_dialog(seek_time, label):
+    global _SKIP_DIALOG  # pylint: disable=global-statement
+    close_skip_dialog()
+    dlg = Skip('plugin-video-netflix-Skip.xml', G.ADDON.getAddonInfo('path'), 'default', '1080i',
+               seek_time=seek_time, label=label)
+    _SKIP_DIALOG = dlg
+    try:
+        dlg.doModal()
+    finally:
+        if _SKIP_DIALOG is dlg:
+            _SKIP_DIALOG = None
+        del dlg
+
+
+def close_skip_dialog():
+    """Close the skip button if it is open (safe to call from any thread)"""
+    dlg = _SKIP_DIALOG
+    if dlg is not None:
+        dlg.close_requested = True
+        dlg.close()
 
 
 def show_parental_dialog(**kwargs):
