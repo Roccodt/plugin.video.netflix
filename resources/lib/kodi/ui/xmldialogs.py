@@ -63,8 +63,10 @@ class Skip(xbmcgui.WindowXMLDialog):
     """Dialog for skipping video parts (intro, recap, ...)"""
 
     def __init__(self, *args, **kwargs):
-        self.seek_time = kwargs['seek_time']
+        self.seek_time = kwargs.get('seek_time')
+        self.on_click = kwargs.get('on_click')
         self.label = kwargs['label']
+        self.tag = kwargs.get('tag')
         self.close_requested = False
         self.action_exit_keys_id = [ACTION_PREVIOUS_MENU,
                                     ACTION_PLAYER_STOP,
@@ -81,8 +83,20 @@ class Skip(xbmcgui.WindowXMLDialog):
 
     def onClick(self, controlId):
         if controlId == 6012:
-            xbmc.Player().seekTime(self.seek_time)
             self.close()
+            if self.on_click:
+                self.on_click()
+            else:
+                xbmc.Player().seekTime(self.seek_time)
+
+    def set_label(self, label):
+        """Change the button text while the dialog is open"""
+        if label != self.label:
+            self.label = label
+            try:
+                self.getControl(6012).setLabel(label)  # pylint: disable=no-member
+            except RuntimeError:  # Window not (yet) shown
+                pass
 
     def onAction(self, action):
         if action.getId() in self.action_exit_keys_id:
@@ -92,19 +106,20 @@ class Skip(xbmcgui.WindowXMLDialog):
 _SKIP_DIALOG = None
 
 
-def show_skip_dialog(seek_time, label):
+def show_skip_dialog(label, seek_time=None, on_click=None, tag=None):
     """
-    Show the skip button (non-blocking). It stays open until the user uses it
-    or close_skip_dialog() is called, e.g. when playback leaves the section.
+    Show the skip button (non-blocking). Pressing it seeks to seek_time, or calls on_click.
+    It stays open until the user uses it or close_skip_dialog() is called,
+    e.g. when playback leaves the section.
     """
-    run_threaded(True, _show_skip_dialog, seek_time, label)
+    run_threaded(True, _show_skip_dialog, label, seek_time, on_click, tag)
 
 
-def _show_skip_dialog(seek_time, label):
+def _show_skip_dialog(label, seek_time, on_click, tag):
     global _SKIP_DIALOG  # pylint: disable=global-statement
     close_skip_dialog()
     dlg = Skip('plugin-video-netflix-Skip.xml', G.ADDON.getAddonInfo('path'), 'default', '1080i',
-               seek_time=seek_time, label=label)
+               seek_time=seek_time, on_click=on_click, label=label, tag=tag)
     _SKIP_DIALOG = dlg
     try:
         dlg.doModal()
@@ -114,12 +129,28 @@ def _show_skip_dialog(seek_time, label):
         del dlg
 
 
-def close_skip_dialog():
-    """Close the skip button if it is open (safe to call from any thread)"""
+def close_skip_dialog(tag=None):
+    """
+    Close the skip button if it is open (safe to call from any thread)
+    :param tag: when set, close it only if it was opened with this tag
+    """
     dlg = _SKIP_DIALOG
-    if dlg is not None:
+    if dlg is not None and (tag is None or dlg.tag == tag):
         dlg.close_requested = True
         dlg.close()
+
+
+def is_skip_dialog_open(tag):
+    """True if the skip button opened with this tag is currently open"""
+    dlg = _SKIP_DIALOG
+    return dlg is not None and dlg.tag == tag and not dlg.close_requested
+
+
+def set_skip_dialog_label(tag, label):
+    """Change the text of the skip button opened with this tag, if open"""
+    dlg = _SKIP_DIALOG
+    if dlg is not None and dlg.tag == tag:
+        dlg.set_label(label)
 
 
 def show_parental_dialog(**kwargs):

@@ -81,16 +81,17 @@ class AMSectionSkipper(ActionManager):
     def _ask_to_skip(self, section):
         LOG.debug('Asking to skip {}', section)
         self.open_section = (self.markers[section]['start'], self.markers[section]['end'])
-        ui.show_skip_dialog(seek_time=self.markers[section]['end'] + self.pts_offset,
-                            label=common.get_local_string(SKIPPABLE_SECTIONS[section]))
+        ui.show_skip_dialog(common.get_local_string(SKIPPABLE_SECTIONS[section]),
+                            seek_time=self.markers[section]['end'] + self.pts_offset,
+                            tag='section')
 
     def _close_skip_button(self):
         if self.open_section:
             self.open_section = None
-            ui.close_skip_dialog()
+            ui.close_skip_dialog('section')
 
     def on_playback_stopped(self, player_state):
         self.open_section = None
-        ui.close_skip_dialog()
+        ui.close_skip_dialog('section')
         # Close any dialog remaining open
         xbmc.executebuiltin('Dialog.Close(all,true)')

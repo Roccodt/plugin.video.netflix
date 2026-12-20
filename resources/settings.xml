@@ -875,6 +875,26 @@
                         <dependency type="visible" setting="auto_skip_credits">true</dependency>
                     </dependencies>
                 </setting>
+                <setting id="next_episode_button" type="boolean" label="30762" help="30764">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
+                <setting id="next_episode_autoplay" type="integer" label="30763" help="" parent="next_episode_button">
+                    <level>0</level>
+                    <default>0</default>
+                    <constraints>
+                        <minimum>0</minimum>
+                        <step>5</step>
+                        <maximum>120</maximum>
+                    </constraints>
+                    <control type="slider" format="integer">
+                        <popup>false</popup>
+                    </control>
+                    <dependencies>
+                        <dependency type="visible" setting="next_episode_button">true</dependency>
+                    </dependencies>
+                </setting>
                 <setting id="blackbars_minimizer_mode" type="string" label="30746" help="30722">
                   <level>0</level>
                   <default>disabled</default>

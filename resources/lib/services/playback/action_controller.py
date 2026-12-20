@@ -25,6 +25,7 @@ from .am_playback import AMPlayback
 from .am_section_skipping import AMSectionSkipper
 from .am_stream_continuity import AMStreamContinuity
 from .am_upnext_notifier import AMUpNextNotifier
+from .am_next_episode import AMNextEpisode
 from .am_video_events import AMVideoEvents
 
 if TYPE_CHECKING:  # This variable/imports are used only by the editor, so not at runtime
@@ -81,7 +82,8 @@ class ActionController(xbmc.Monitor):
             AMSectionSkipper(),
             AMStreamContinuity(),
             AMVideoEvents(self.nfsession, self.msl_handler, self.directory_builder),
-            AMUpNextNotifier(self.nfsession)
+            AMUpNextNotifier(self.nfsession),
+            AMNextEpisode()
         ]
         self.init_count += 1
         self._notify_all(ActionManager.call_initialize, self._init_data)

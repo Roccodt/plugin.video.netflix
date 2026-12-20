@@ -42,7 +42,7 @@ class AMUpNextNotifier(ActionManager):
     def initialize(self, data):
         if not xbmc.getCondVisibility('System.AddonIsEnabled(service.upnext)'):
             return
-        videoid_next_ep = _upnext_get_next_episode_videoid(data['videoid'], data['metadata'])
+        videoid_next_ep = get_next_episode_videoid(data['videoid'], data['metadata'])
         if not videoid_next_ep:
             return
         info_next_ep = self.nfsession.get_videoid_info(videoid_next_ep)
@@ -89,19 +89,21 @@ class AMUpNextNotifier(ActionManager):
             'current_episode': _upnext_curr_ep_info(self.videoid),
             'next_episode': _upnext_next_ep_info(videoid_next_ep, *info_next_ep)
         }
-        if is_played_from_strm:
-            # The current video played is a STRM, then generate the path of next STRM file
-            file_path = G.SHARED_DB.get_episode_filepath(
-                videoid_next_ep.tvshowid, videoid_next_ep.seasonid, videoid_next_ep.episodeid)
-            url = xbmcvfs.translatePath(file_path)
-        else:
-            url = common.build_url(videoid=videoid_next_ep,
-                                   mode=G.MODE_PLAY,
-                                   params={'profile_guid': G.LOCAL_DB.get_active_profile_guid()})
-        upnext_info['play_url'] = url
+        upnext_info['play_url'] = get_play_url(videoid_next_ep, is_played_from_strm)
         if 'creditsOffset' in metadata[0]:
             upnext_info['notification_offset'] = metadata[0]['creditsOffset']
         return upnext_info
+
+
+def get_play_url(videoid_next_ep, is_played_from_strm):
+    """Get the url to play the next episode (the STRM file path when the current video is a STRM)"""
+    if is_played_from_strm:
+        file_path = G.SHARED_DB.get_episode_filepath(
+            videoid_next_ep.tvshowid, videoid_next_ep.seasonid, videoid_next_ep.episodeid)
+        return xbmcvfs.translatePath(file_path)
+    return common.build_url(videoid=videoid_next_ep,
+                            mode=G.MODE_PLAY,
+                            params={'profile_guid': G.LOCAL_DB.get_active_profile_guid()})
 
 
 def _upnext_curr_ep_info(videoid):
@@ -139,7 +141,7 @@ def _upnext_next_ep_info(videoid, infos, art):
     }
 
 
-def _upnext_get_next_episode_videoid(videoid, metadata):
+def get_next_episode_videoid(videoid, metadata):
     """Determine the next episode and get the videoid"""
     try:
         videoid_next_episode = _find_next_episode(videoid, metadata)
