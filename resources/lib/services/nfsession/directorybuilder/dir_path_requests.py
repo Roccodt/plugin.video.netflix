@@ -1109,6 +1109,18 @@ def _home_section_key(section_id):
     return str(decoded.get('sectionId') or token) if isinstance(decoded, dict) else token
 
 
+def _top_picks_rank(display_string):
+    """1 = a 'Top Picks' row (English or the Kodi language via string 30169), 2 = 'We think you'll love these',
+    0 = another row"""
+    label = str(display_string or '').casefold().replace('\u2019', "'")
+    top = {TOP_PICKS_SECTION_LABELS[0], str(common.get_local_string(30169) or '').casefold().replace('\u2019', "'")}
+    if any(candidate and candidate in label for candidate in top):
+        return 1
+    if any(candidate in label for candidate in TOP_PICKS_SECTION_LABELS[1:]):
+        return 2
+    return 0
+
+
 def _home_carousel_sections(graphql_data):
     """Return the home page rows in page order as (section_id, section, connection) tuples"""
     sections = []
@@ -2364,16 +2376,28 @@ class DirectoryPathRequests:
         return CustomVideoList({'videos': videos})
 
     def _browser_top_picks_list(self):
-        """Return the personalized Top Picks carousel from the active home page."""
-        graphql_data, _section, connection = self._browser_graphql_carousel_section(
-            self._top_picks_graphql_section)
-        videos = OrderedDict()
-        self._append_standard_graphql_edges(
-            videos, graphql_data, _iter_graphql_edges(connection))
-        if not videos:
-            raise InvalidVideoListTypeError('No GraphQL Top Picks videos available')
-        LOG.debug('GraphQL Top Picks returned {} personalized videos', len(videos))
-        return CustomVideoList({'videos': videos})
+        """Return the personalized Top Picks row of the active home page.
+
+        The browse page only embeds the first rows, Top Picks is often further down, so walk the rows the
+        same way the home rows menu does (page rows, then FetchMoreSections) and stop at the first match.
+        """
+        graphql_data = self._browser_home_graphql_data()
+        fallback = None
+        for section_id, section, connection in self._iter_home_sections(graphql_data):
+            rank = _top_picks_rank(section.get('displayString'))
+            if rank == 1:
+                fallback = (section_id, section, connection)
+                break
+            if rank == 2 and fallback is None:
+                fallback = (section_id, section, connection)
+        if fallback is None:
+            _log_carousel_sections(graphql_data)
+            raise InvalidVideoListTypeError('No personalized Top Picks row on the Netflix home page')
+        section_id, section, connection = fallback
+        LOG.debug('Top Picks taken from home row "{}"', section.get('displayString'))
+        # Only the first page, like the website: these rows can hold 150 titles and every title of this
+        # menu gets its details loaded, which would exceed the IPC timeout
+        return self._home_section_videos(graphql_data, section_id, section, connection, max_pages=0)
 
     def _browser_home_graphql_data(self):
         """Return the GraphQL cache of the home page of the active profile"""
@@ -2473,10 +2497,21 @@ class DirectoryPathRequests:
         if match is None:
             raise InvalidVideoListTypeError(f'Netflix home row {row_index} is no longer available')
         section_id, section, connection = match
+        video_list = self._home_section_videos(graphql_data, section_id, section, connection)
+        LOG.info('HOME ROWS: row {} "{}" returned {} of {} videos', row_index,
+                 section.get('displayString'), len(video_list.videos), connection.get('totalCount') or 0)
+        return video_list
+
+    def _home_section_videos(self, graphql_data, section_id, section, connection, max_pages=None):
+        """Return the videos of a home row, loading up to max_pages following pages (None = all)"""
         videos = OrderedDict()
         self._append_standard_graphql_edges(videos, graphql_data, _iter_graphql_edges(connection))
         page_info = connection.get('pageInfo') or {}
+        pages = 0
         while page_info.get('hasNextPage') and page_info.get('endCursor'):
+            if max_pages is not None and pages >= max_pages:
+                break
+            pages += 1
             data = self._post_graphql(
                 'CarouselPage',
                 _carousel_graphql_variables(section.get('_id') or section.get('id') or section_id,
@@ -2489,9 +2524,7 @@ class DirectoryPathRequests:
             if len(videos) == previous_count:
                 break
         if not videos:
-            raise InvalidVideoListTypeError(f'Netflix home row {row_index} has no videos')
-        LOG.info('HOME ROWS: row {} "{}" returned {} of {} videos', row_index,
-                 section.get('displayString'), len(videos), connection.get('totalCount') or 0)
+            raise InvalidVideoListTypeError(f'Netflix home row "{section.get("displayString")}" has no videos')
         return CustomVideoList({'videos': videos})
 
     def _browser_graphql_carousel_section(self, section_resolver):
@@ -2546,21 +2579,6 @@ class DirectoryPathRequests:
                     return section, connection
         _log_carousel_sections(graphql_data)
         raise InvalidVideoListTypeError('No GraphQL Continue Watching section available')
-
-    @staticmethod
-    def _top_picks_graphql_section(graphql_data):
-        labels = set(TOP_PICKS_SECTION_LABELS)
-        labels.add(str(common.get_local_string(30169) or '').casefold().replace('\u2019', "'"))
-        for section in graphql_data.values():
-            if not isinstance(section, dict) or section.get('__typename') != 'PinotCarouselSection':
-                continue
-            label = str(section.get('displayString') or '').casefold().replace('\u2019', "'")
-            if not any(candidate and candidate in label for candidate in labels):
-                continue
-            connection = _graphql_ref_node(graphql_data, section.get('entities'))
-            if isinstance(connection, dict):
-                return section, connection
-        raise InvalidVideoListTypeError('No personalized GraphQL Top Picks section available')
 
     @staticmethod
     def _continue_watching_graphql_node(graphql_data, edge):

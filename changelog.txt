@@ -5,6 +5,7 @@ v2.1.0 (2026-12-20) - Roccodt community fork
 - User agent updated to Chrome 158 (Chrome 108 license rejected with DEVICE_EOL_FINAL) (SchapplM)
 - Fix black screen after pre-roll ads (blauesgruen)
 - Fix missing artwork after website changes (lockpicker)
+- Fix "Top picks" error/timeout: find the row among all home rows (also those loaded on scroll), prefer the real Top Picks row, load only its first page
 - Accept Authentication key files from the new tools/nf_auth_key.py (Windows/macOS/Linux)
 - New Kodi repository (repository.roccodt) with automatic updates
 
